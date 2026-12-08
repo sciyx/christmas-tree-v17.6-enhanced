@@ -1,0 +1,16 @@
+# 本机临时产物
+_installer/
+_edge_*/
+_*.png
+_*.mjs
+_*.log
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 可选：运行时生成的导出
+christmas-tree-*.png
