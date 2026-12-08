@@ -1,6 +1,6 @@
-# Grand Luxury Tree v17.6.6 · 交互细节增强版
+# Grand Luxury Tree v17.6.7 · 视觉增强版
 
-一个单文件、零构建的 3D 粒子圣诞树。基于 [Hwescon/christmas-tree-v17.6](https://github.com/Hwescon/christmas-tree-v17.6) 做**交互细节打磨 + 实用小功能**，保留上游全部能力：Three.js 粒子树、Bloom 泛光、MediaPipe 手势控制、照片挂饰与色彩修复、背景音乐、桌面/手机自适应。
+一个单文件、零构建的 3D 粒子圣诞树。基于 [Hwescon/christmas-tree-v17.6](https://github.com/Hwescon/christmas-tree-v17.6) 做**视觉与交互细节打磨**，保留上游全部能力：Three.js 粒子树、Bloom 泛光、MediaPipe 手势控制、照片挂饰、背景音乐、桌面/手机自适应。
 
 打开网址即可玩，桌面可用手势或键盘，手机可触控。
 
@@ -25,6 +25,20 @@
 ---
 
 ## 这次改了什么
+
+### 视觉与构图（v17.6.7 重点）
+
+| 问题 | 上游行为 | 本版 |
+| --- | --- | --- |
+| 标题字体全部失效 | `@import` 写在 `body` 规则之后。按 CSS 规范，`@import` 必须在所有规则之前，否则**整条被忽略**，五种字体一个都没加载，全部回退到系统宋体/Comic Sans | 改成 `<head>` 里的 `<link rel="stylesheet">`，并在 `document.fonts.ready` 后重排一次，避免用回退字体量出的字重与间距 |
+| 标题不好看 | 默认字体是中文毛笔字 `Ma Shan Zheng`，对英文 `Merry Christmas` 只能回退 | 默认改为 `Cinzel` 罗马衬线（圣诞卡片最常用的字体），叠加金属烫金渐变：`background-clip:text` + 三层 `drop-shadow`，有明暗金的反光过渡 |
+| `Merry` 与 `Christmas` 断成两行 | 拆成两个 `<h1>` 竖排，视觉上像金字塔 | 改为 `display:flex` 并排 + `align-items:baseline` 基线对齐，词距 0.28em，一次显示成 `MERRY CHRISTMAS`；字号用 `min(滑杆值, 7vw)` 兜底，任意屏宽下都居中且不会出框 |
+| 树太小、上下留白多 | 相机固定 `z=50`，可视高 38.4，树只有 24 高，占屏约 62% | 相机按窗口宽高比自适应：`hVis = max(30.6, 18.6/aspect)`，树占屏高 80% 以上，宽度也撑满，同时保证手机窄屏不横向出框 |
+| 树身偏瘦、看不出锥形 | 高度参数按 `t = u^0.8` 取样，粒子被压向轴心，平均半径只有 3.5（最大 8） | 改为按**锥面面积**取样 `t = 1-(1-u)^0.82`，底部铺开、逐层收窄，形成清晰的圆锥剪影 |
+| 树顶星像漂浮的方块 | 半径 1.2、位置在树尖上方 1.2，与树冠之间有明显空隙 | 缩到 0.85、下沉到树尖内部，与粒子咬合 |
+| 上传的照片过曝发白 | 相框是 `metalness:0.35` 的高光金属，照片材质亮度 0.85；Bloom 阈值仅 0.86，照片亮部直接被提取并叠加泛光，白底照片糊成一片 | 相框改哑光深金并 `toneMapped:false`；Bloom 阈值提到 0.92；照片按**平均亮度自适应压暗**（`lum>0.58` 时按 `0.52/lum` 收缩），白底不再发白、彩色不发灰 |
+
+实测数据（720×1280 视口）：树的世界包围盒 `y ∈ [-12.13, 13.90]`、`x ∈ [-8.52, 8.85]`，相机 `z≈41.3 / y≈2.74`，树占屏高 82%、宽 93%。
 
 ### 交互与体验细节
 
@@ -98,7 +112,7 @@ start http://127.0.0.1:8123/index.html
 - `three@0.160.0`（jsdelivr）
 - `three/addons`：`EffectComposer`、`RenderPass`、`UnrealBloomPass`、`RoomEnvironment`
 - `@mediapipe/tasks-vision@0.10.3` 与 `hand_landmarker.task` 模型（jsdelivr / storage.googleapis.com）
-- Google Fonts：Cinzel、Great Vibes、Monoton、Abril Fatface、Ma Shan Zheng
+- Google Fonts：Cinzel、Playfair Display、Cormorant Garamond、Great Vibes、Abril Fatface、Ma Shan Zheng、Marcellus
 
 照片与音乐存在浏览器 IndexedDB，不上传服务器。
 
@@ -110,7 +124,7 @@ start http://127.0.0.1:8123/index.html
 - 手势识别需要摄像头权限，建议距离 20–30 cm、手倾斜约 45°、光线充足。
 - **分享链接只携带文字与主题**；照片和音乐存在本机 IndexedDB，不会随链接同步。
 - 为保证 PNG 截图可靠，`WebGLRenderer` 开启了 `preserveDrawingBuffer: true`，相比上游有轻微性能开销。
-- `shots/` 里的预览图由无头浏览器渲染，是动画早期帧；实际运行时粒子会继续聚拢、树冠更饱满。
+- `shots/` 里的预览图用无头浏览器渲染，截图前把粒子直接放到目标位置，等同于动画稳定后的构图（上游截图是动画早期帧，树会显得偏小偏散）。
 
 ---
 
