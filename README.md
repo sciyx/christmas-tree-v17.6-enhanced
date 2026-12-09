@@ -72,6 +72,18 @@
 
 ## 运行
 
+### 在线体验（推荐）
+
+**直接打开：<https://sciyx.github.io/christmas-tree-v17.6-enhanced/>**
+
+无需安装、无需构建，浏览器打开即玩。该地址由 GitHub Pages 托管，与 `main` 分支同步，每次 `git push origin main` 后约 1 分钟自动更新；Pages 自带 HTTPS，摄像头与手势权限可直接授权。
+
+在自己的仓库开启：仓库 `Settings → Pages → Build and deployment` → Source 选 **`Deploy from a branch`** → Branch 选 **`main` / `(root)`** → **Save**。仓库需为 **Public**，且根目录要直接是 `index.html`。
+
+> 国内访问 `github.io` 及 CDN（jsdelivr / Google Fonts）偶有超时，页面内置 12 秒加载超时提示；换网络或稍后重试即可。
+
+### 本地运行
+
 必须走 `http(s)`，`file://` 下 ES module 与摄像头都不可用。
 
 ```bash
@@ -87,8 +99,6 @@ Windows PowerShell 也可以：
 python -m http.server 8123 --bind 127.0.0.1
 start http://127.0.0.1:8123/index.html
 ```
-
-发布到 GitHub Pages 后可直接在线访问：仓库 `Settings → Pages → Deploy from a branch → main / (root)`。
 
 ### 快捷键
 
